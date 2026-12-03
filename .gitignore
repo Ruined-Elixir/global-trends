@@ -1,0 +1,97 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---------- Virtual environments ----------
+.venv/
+venv/
+env/
+ENV/
+
+# ---------- Secrets ----------
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+
+# ---------- Rendered output (large, regenerable) ----------
+output/*
+!output/.gitkeep
+media/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.gif
+*.wav
+*.mp3
+*.aac
+*.flac
+
+# ---------- Manim ----------
+media/
+manim_cache/
+
+# ---------- Data ----------
+# Raw downloads can be re-fetched with scripts/fetch_data.py
+data/raw/*
+!data/raw/.gitkeep
+# Keep cleaned CSVs and the source log tracked
+!data/clean/
+!data/SOURCES.md
+
+# ---------- Video editor project/cache files ----------
+*.drp
+*.drt
+*.prproj
+*.kdenlive.bak
+.kdenlive-cache/
+CacheClip/
+Proxy/
+*.autosave
+
+# ---------- Unity (old game/tool projects, if any) ----------
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+*.pidb
+*.suo
+
+# ---------- Node (if any tooling) ----------
+node_modules/
+
+# ---------- Editors / IDEs ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---------- OS files ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---------- Logs / temp ----------
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
