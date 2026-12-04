@@ -36,6 +36,15 @@ def pick_music():
     return choose("Music track:", tracks) if len(tracks) > 1 else tracks[0]
 
 
+def pick_spec():
+    specs = sorted((ROOT / "specs").glob("*.toml"))
+    if not specs:
+        print("No spec files in specs/ (create e.g. specs/video02.toml)")
+        return None
+    spec = choose("Spec:", specs) if len(specs) > 1 else specs[0]
+    return spec.relative_to(ROOT)
+
+
 def settings():
     fmt = choose("Format:", ["short", "long"])
     quality = choose("Quality:", ["draft (fast)", "final (full quality)"])
@@ -53,8 +62,30 @@ def add_music(video, track):
     return video.with_name(video.stem + "_music.mp4")
 
 
+def make_from_spec():
+    spec = pick_spec()
+    if spec is None:
+        return
+    fmt, final = settings()
+    args = [PY, "scripts/make_video.py", spec, "--format", fmt]
+    if final:
+        args.append("--final")
+    if choose("Voiceover:", ["with voice (TTS)", "no voice (silent test)"]).startswith("no"):
+        args.append("--no-voice")
+    if choose("Scenes:", ["all scenes", "one scene only"]).startswith("one"):
+        while True:
+            n = input("Scene number: ").strip()
+            if n.isdigit() and int(n) >= 1:
+                break
+            print("Enter a number like 1.")
+        args += ["--only", n]
+    run(*args)
+    print("\nDone. Check the output/ folder.")
+
+
 def main():
     actions = {
+        "Make video from spec": make_from_spec,
         "Download and clean data": lambda: (run(PY, "scripts/fetch_data.py"), run(PY, "scripts/clean_data.py")),
         "Render chart only": lambda: print("Saved", render(pick_chart(), *settings())),
         "Add music to an existing video": lambda: print(
