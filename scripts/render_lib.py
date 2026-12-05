@@ -1,16 +1,18 @@
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from matplotlib.animation import FFMpegWriter, FuncAnimation  # noqa: E402
-from scipy.interpolate import PchipInterpolator  # noqa: E402
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import numpy as np
+import pandas as pd
+from matplotlib.animation import FFMpegWriter, FuncAnimation
+from scipy.interpolate import PchipInterpolator
 
-import style  # noqa: E402
-from indicators import INDICATORS  # noqa: E402
+import style
+from indicators import INDICATORS
 
 ROOT = Path(__file__).resolve().parent.parent
 FALLBACK = ["#bcbd22", "#7f7f7f", "#aec7e8", "#ffbb78", "#98df8a"]
@@ -24,10 +26,11 @@ def name(c):
     return style.NAMES.get(c, c)
 
 
-def series(scene):
+def series(scene, data_csv=None):
     ind = INDICATORS[scene["indicator"]]
     cs = scene["countries"]
-    df = pd.read_csv(ROOT / "data" / "clean" / "world_indicators.csv")
+    csv_path = Path(data_csv) if data_csv else (ROOT / "data" / "clean" / "world_indicators.csv")
+    df = pd.read_csv(csv_path)
     p = df[df.iso3.isin(cs)].pivot(index="year", columns="iso3",
                                    values=scene["indicator"])
     missing = [c for c in cs if c not in p.columns]
@@ -39,9 +42,9 @@ def series(scene):
     return p / ind["div"]
 
 
-def render(scene, fmt, seconds, hold, draft, out):
+def render(scene, fmt, seconds, hold, draft, out, data_csv=None):
     ind = INDICATORS[scene["indicator"]]
-    p = series(scene)
+    p = series(scene, data_csv)
     cs = list(p.columns)
     short = fmt == "short"
     log = scene.get("scale", ind["scale"]) == "log"
@@ -65,21 +68,40 @@ def render(scene, fmt, seconds, hold, draft, out):
 
     fig, ax = plt.subplots(figsize=style.SIZES[fmt], dpi=dpi)
     ax.set(yscale="log" if log else "linear",
-           xlim=(t[0], t[-1] + span * (0.45 if short else 0.2)), ylim=ylim,
+           xlim=(t[0], t[-1] + span * (0.35 if short else 0.2)), ylim=ylim,
            ylabel=ind["label"] + (" - log scale" if log else ""))
-    sub = scene.get("subtitle", f"{int(p.index.min())}-{int(p.index.max())}")
-    ax.set_title(f"{scene['title']}\n{sub}", loc="left",
-                 fontsize=44 if short else 30)
+
+    # Clean integer ticks on x-axis
+    ax.xaxis.set_major_locator(ticker.MaxNLocator(integer=True, nbins=6 if short else 10))
+    ax.xaxis.set_major_formatter(ticker.FormatStrFormatter("%d"))
+
+    # Title & Subtitle wrapping
+    title_str = scene["title"]
+    sub_raw = scene.get("subtitle", f"{int(p.index.min())}-{int(p.index.max())}")
+    wrap_width = 24 if short else 50
+    sub_wrapped = "\n".join(textwrap.wrap(sub_raw, width=wrap_width))
+    ax.set_title(f"{title_str}\n{sub_wrapped}", loc="left",
+                 fontsize=32 if short else 26, pad=18 if short else 10)
+
     if short:
-        fig.subplots_adjust(top=0.82, bottom=0.12, left=0.14, right=0.97)
+        # Safe margins avoiding YouTube Shorts overlays
+        fig.subplots_adjust(top=0.76, bottom=0.18, left=0.15, right=0.92)
+    else:
+        fig.subplots_adjust(top=0.88, bottom=0.12, left=0.10, right=0.92)
+
+    # Footnote note wrapping
     note = scene.get("note", "")
-    fig.text(0.01, 0.01, f"Source: World Bank WDI ({ind['code']}). {note}".strip(),
-             alpha=0.7)
-    year = ax.text(0.97, 0.08, "", transform=ax.transAxes, ha="right",
-                   fontsize=90 if short else 70, alpha=0.25, weight="bold")
+    footnote = f"Source: World Bank WDI ({ind['code']}). {note}".strip()
+    fn_wrap = 40 if short else 90
+    fig.text(0.04 if short else 0.01, 0.03 if short else 0.01,
+             "\n".join(textwrap.wrap(footnote, width=fn_wrap)),
+             alpha=0.7, fontsize=10 if short else 11)
+
+    year = ax.text(0.95, 0.08, "", transform=ax.transAxes, ha="right",
+                   fontsize=80 if short else 70, alpha=0.20, weight="bold")
     art = {c: (ax.plot([], [], lw=4, color=color(c))[0],
                ax.plot([], [], "o", ms=12, color=color(c))[0],
-               ax.text(0, 0, "", color=color(c), fontsize=14 if short else 18,
+               ax.text(0, 0, "", color=color(c), fontsize=13 if short else 16,
                        weight="bold", va="center")) for c in cs}
 
     def fmt_val(y):

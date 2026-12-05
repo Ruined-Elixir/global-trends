@@ -3,12 +3,12 @@ import matplotlib.pyplot as plt
 COLORS = {
     "CHN": "#d62728", "USA": "#1f77b4", "JPN": "#e377c2",
     "IND": "#ff7f0e", "DEU": "#2ca02c", "CAN": "#8c564b",
-    "KOR": "#9467bd", "GBR": "#17becf",
+    "KOR": "#9467bd", "GBR": "#17becf", "ITA": "#bcbd22",
 }
 NAMES = {
     "CHN": "China", "USA": "United States", "JPN": "Japan",
     "IND": "India", "DEU": "Germany", "CAN": "Canada",
-    "KOR": "South Korea", "GBR": "United Kingdom",
+    "KOR": "South Korea", "GBR": "United Kingdom", "ITA": "Italy",
 }
 BG = "#0f1115"
 FG = "#f2f2f2"

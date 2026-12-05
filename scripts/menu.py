@@ -1,8 +1,12 @@
+import os
+import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+VIDEOS = ROOT / "videos"
 PY = sys.executable
 
 
@@ -22,27 +26,18 @@ def choose(title, options):
         print("Invalid choice.")
 
 
-def pick_chart():
-    charts = sorted((ROOT / "scripts" / "charts").glob("*.py"))
-    if not charts:
-        sys.exit("No chart scripts in scripts/charts/")
-    return choose("Chart script:", charts) if len(charts) > 1 else charts[0]
+def projects():
+    return sorted(p.name for p in VIDEOS.glob("*")
+                  if (p / "specs").is_dir() and not p.name.startswith("_"))
 
 
-def pick_music():
-    tracks = sorted((ROOT / "assets" / "music").glob("*.mp3"))
-    if not tracks:
-        sys.exit("No MP3 files in assets/music/")
-    return choose("Music track:", tracks) if len(tracks) > 1 else tracks[0]
-
-
-def pick_spec():
-    specs = sorted((ROOT / "specs").glob("*.toml"))
-    if not specs:
-        print("No spec files in specs/ (create e.g. specs/video02.toml)")
+def pick_project(title="Video project:", extra=None):
+    names = projects()
+    if not names:
+        print("No video projects in videos/. Use 'Create new video project'.")
         return None
-    spec = choose("Spec:", specs) if len(specs) > 1 else specs[0]
-    return spec.relative_to(ROOT)
+    choice = choose(title, names + ([extra] if extra else []))
+    return None if choice == extra else choice
 
 
 def settings():
@@ -51,26 +46,15 @@ def settings():
     return fmt, quality.startswith("final")
 
 
-def render(chart, fmt, final):
-    args = [PY, chart, "--format", fmt] + (["--final"] if final else [])
-    run(*args)
-    return ROOT / "output" / f"{chart.stem}_{fmt}_{'final' if final else 'draft'}.mp4"
-
-
-def add_music(video, track):
-    run(PY, ROOT / "scripts" / "add_audio.py", video, track)
-    return video.with_name(video.stem + "_music.mp4")
-
-
-def make_from_spec():
-    spec = pick_spec()
-    if spec is None:
+def make_video():
+    project = pick_project()
+    if project is None:
         return
     fmt, final = settings()
-    args = [PY, "scripts/make_video.py", spec, "--format", fmt]
+    args = [PY, "scripts/make_video.py", project, "--format", fmt]
     if final:
         args.append("--final")
-    if choose("Voiceover:", ["with voice (TTS)", "no voice (silent test)"]).startswith("no"):
+    if choose("Voiceover:", ["with voice", "no voice (silent test)"]).startswith("no"):
         args.append("--no-voice")
     if choose("Scenes:", ["all scenes", "one scene only"]).startswith("one"):
         while True:
@@ -80,18 +64,52 @@ def make_from_spec():
             print("Enter a number like 1.")
         args += ["--only", n]
     run(*args)
-    print("\nDone. Check the output/ folder.")
+    print(f"\nDone. Open output/{project}/{fmt}/ (newest run folder; see LATEST.txt).")
+
+
+def new_project():
+    run(PY, "scripts/new_video.py")
+
+
+def _folder_stats(path):
+    files = [f for f in path.rglob("*") if f.is_file()]
+    return len(files), sum(f.stat().st_size for f in files)
+
+
+def _force_remove(func, path, _exc):
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
+def delete_project():
+    project = pick_project("Delete which video project?", extra="Cancel")
+    if project is None:
+        return
+    target = (VIDEOS / project).resolve()
+    if target.parent != VIDEOS.resolve() or not target.is_dir():
+        print("Refusing: that folder is not directly inside videos/.")
+        return
+    count, size = _folder_stats(target)
+    print(f"\nThis will permanently delete videos/{project}/ "
+          f"({count} files, {size / 1e6:.1f} MB). It does not go to the Recycle Bin.")
+    if (ROOT / "output" / project).exists():
+        print(f"Note: output/{project}/ (renders) will NOT be deleted.")
+    if input("Confirmation 1 of 2 - delete this folder? [y/N]: ").strip().lower() != "y":
+        print("Cancelled. Nothing was deleted.")
+        return
+    typed = input(f"Confirmation 2 of 2 - type the folder name exactly ({project}) to confirm: ").strip()
+    if typed != project:
+        print("Name did not match. Cancelled. Nothing was deleted.")
+        return
+    shutil.rmtree(target, onerror=_force_remove)
+    print(f"Deleted videos/{project}/")
 
 
 def main():
     actions = {
-        "Make video from spec": make_from_spec,
-        "Download and clean data": lambda: (run(PY, "scripts/fetch_data.py"), run(PY, "scripts/clean_data.py")),
-        "Render chart only": lambda: print("Saved", render(pick_chart(), *settings())),
-        "Add music to an existing video": lambda: print(
-            "Saved", add_music(choose("Video:", sorted((ROOT / "output").glob("*.mp4"))), pick_music())),
-        "Full pipeline (render + music)": lambda: print(
-            "Saved", add_music(render(pick_chart(), *settings()), pick_music())),
+        "Make video from project": make_video,
+        "Create new video project": new_project,
+        "Delete video project": delete_project,
         "Quit": None,
     }
     while True:

@@ -95,3 +95,19 @@ $RECYCLE.BIN/
 *.bak
 tmp/
 temp/
+output/
+.cache/
+videos/*/audio/recordings/
+
+# ---------- Voice / TTS ----------
+assets/voice/*
+!assets/voice/README.md
+!assets/voice/LICENSES.md
+assets/voice/channel_voice_*.txt
+*.gguf
+
+# ---------- Per-video working files ----------
+videos/*/data/
+videos/*/narration/
+videos/*/specs/
+videos/*/uploads/

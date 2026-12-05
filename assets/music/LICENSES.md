@@ -15,3 +15,9 @@ Log every track before using it in a video.
 - Date downloaded: 2026-12-03
 - File: assets/music/Final_Boss.mp3
 - Used in: video01 (Short)
+
+## French_Fuse.mp3
+- Source: YouTube Audio Library
+- Artist: French Fuse
+- License: YouTube Audio Library License (Royalty-free, commercial use allowed on YouTube)
+- Attribution: Not required
