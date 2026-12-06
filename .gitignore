@@ -23,11 +23,16 @@ ENV/
 *.key
 *.pem
 secrets.json
+client_secret*.json
+token*.json
 
-# ---------- Rendered output (large, regenerable) ----------
-output/*
-!output/.gitkeep
+# ---------- Videos (all per-video work) ----------
+videos/
+
+# ---------- Rendered output ----------
+output/
 media/
+manim_cache/
 *.mp4
 *.mov
 *.mkv
@@ -39,19 +44,13 @@ media/
 *.aac
 *.flac
 
-# ---------- Manim ----------
-media/
-manim_cache/
-
-# ---------- Data ----------
-# Raw downloads can be re-fetched with scripts/fetch_data.py
+# ---------- Data (root-level, legacy) ----------
 data/raw/*
 !data/raw/.gitkeep
-# Keep cleaned CSVs and the source log tracked
 !data/clean/
 !data/SOURCES.md
 
-# ---------- Video editor project/cache files ----------
+# ---------- Video editor files ----------
 *.drp
 *.drt
 *.prproj
@@ -61,7 +60,7 @@ CacheClip/
 Proxy/
 *.autosave
 
-# ---------- Unity (old game/tool projects, if any) ----------
+# ---------- Unity ----------
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
@@ -74,16 +73,12 @@ Proxy/
 *.pidb
 *.suo
 
-# ---------- Node (if any tooling) ----------
+# ---------- Node / editors / OS ----------
 node_modules/
-
-# ---------- Editors / IDEs ----------
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# ---------- OS files ----------
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -95,9 +90,7 @@ $RECYCLE.BIN/
 *.bak
 tmp/
 temp/
-output/
 .cache/
-videos/*/audio/recordings/
 
 # ---------- Voice / TTS ----------
 assets/voice/*
@@ -105,9 +98,3 @@ assets/voice/*
 !assets/voice/LICENSES.md
 assets/voice/channel_voice_*.txt
 *.gguf
-
-# ---------- Per-video working files ----------
-videos/*/data/
-videos/*/narration/
-videos/*/specs/
-videos/*/uploads/
