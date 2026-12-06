@@ -1,0 +1,18 @@
+# Research: Canada's birth rate
+- Working title: Canada's Birth Rate Fell by Two Thirds
+- Question: How far and how fast has Canada's fertility rate fallen since the baby boom?
+- Hook: "In 1959, Canadian women had almost four children each. Now it is barely one and a quarter."
+- Countries and why: CAN (focus). Scene 2 adds USA, FRA, JPN, KOR as comparators (StatCan 2022 table). TODO: needs data - fetch via scripts/fetch_data.py, and add FRA/JPN/KOR/USA colors to scripts/style.py if missing.
+- Indicators: fertility, SP.DYN.TFRT.IN, births per woman (total fertility rate; not the crude birth rate per 1,000 people)
+- Time range: 1960-2024 (World Bank). 1959 peak and 1937 low are StatCan, not on chart.
+- Key numbers:
+  - 1960: 3.811 (WB); 2024: 1.25 (WB, matches StatCan 1.25)
+  - 1959 peak: 3.9 (StatCan); 1937 low before boom: 2.6 (StatCan)
+  - Fell 67% 1960-2024; 1960 level is 3.0x 2024; about -1.7% per year
+  - Below replacement (2.1) from 1972 (1.98)
+  - 2022: 1.33, 2023: 1.26, 2024: 1.25 (StatCan); "ultra-low" is below 1.30
+  - 2022 StatCan: Canada 1.33, USA 1.67, France 1.80, Japan 1.26, Korea 0.78
+- Twist: The fall was fastest in the 1960s (about 48% in 12 years, 1960-1972), yet the record low came in 2024, and Canada is now "ultra-low" fertility.
+- Caveats: WB and StatCan differ slightly (2022: 1.34 vs 1.33; 2023: 1.27 vs 1.26). Chart uses WB; 1959 peak is StatCan. WB 2025 is empty. Pre-1960 figures are estimates. TFR is a period measure, not completed family size. Causes (contraception, education, housing costs) not verified from data here; keep out of narration or label as context.
+- Sources: see sources.md
+- Fact-check status: [ ] all numbers recomputed from raw data (WB series recomputed; run fetch_data.py to confirm from data/raw)
